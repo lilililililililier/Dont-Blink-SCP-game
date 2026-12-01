@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>不敢眨眼 · 通关攻略</title>
+<style>
+:root{
+  --bg:#070809;
+  --line:rgba(255,255,255,.10);
+  --line2:rgba(255,255,255,.06);
+  --ink:#cdc7bb;
+  --dim:#8b8579;
+  --faint:#6a655c;
+  --red:#c02a2a;
+  --red2:#e05a4a;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:radial-gradient(1100px 620px at 50% -18%,#1b1d20 0%,#0a0b0d 55%,#060708 100%) fixed var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.85;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(125% 95% at 50% 45%,transparent 52%,rgba(0,0,0,.62) 100%);
+}
+
+/* 顶部进度 */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.05);z-index:30}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d1212,#e05a4a);transition:width .38s cubic-bezier(.2,.7,.3,1)}
+
+/* 舞台 */
+.stage{flex:1;min-height:0;display:flex;justify-content:center;padding:26px 22px 8px;position:relative;z-index:5}
+
+/* 页面 */
+.page{
+  display:none;
+  width:min(900px,100%);
+  height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:44px 54px 54px;
+  background:linear-gradient(180deg,rgba(21,24,27,.97) 0%,rgba(13,15,17,.97) 100%);
+  border:1px solid var(--line);
+  border-radius:3px;
+  box-shadow:0 40px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05);
+  scrollbar-width:thin;
+  scrollbar-color:#34383d transparent;
+}
+.page.active{display:block}
+.page.active.fwd{animation:inF .34s cubic-bezier(.2,.7,.3,1) both}
+.page.active.bwd{animation:inB .34s cubic-bezier(.2,.7,.3,1) both}
+@keyframes inF{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.page::-webkit-scrollbar{width:9px}
+.page::-webkit-scrollbar-track{background:transparent}
+.page::-webkit-scrollbar-thumb{background:#2d3136;border-radius:5px;border:2px solid transparent;background-clip:content-box}
+.page::-webkit-scrollbar-thumb:hover{background:#3d4248;background-clip:content-box}
+
+/* 封面 */
+.page.cover{display:none}
+.page.cover.active{display:flex;align-items:center;justify-content:center;padding:40px}
+.cover-inner{width:100%;max-width:600px;text-align:center}
+.kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.36em;color:#5f5c55;margin-bottom:38px;text-transform:uppercase}
+.cover h1{
+  margin:0 0 10px;font-size:clamp(36px,6.6vw,60px);font-weight:600;
+  letter-spacing:.3em;text-indent:.3em;color:#f3efe5;line-height:1.2;
+  text-shadow:0 0 26px rgba(224,90,74,.14);
+}
+.sub1{font-family:var(--mono);font-size:12px;letter-spacing:.34em;color:var(--red2);margin-bottom:8px}
+.sub2{font-size:19px;letter-spacing:.55em;text-indent:.55em;color:#a9a29a;margin-bottom:26px}
+.rule{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);margin:0 auto 22px}
+.meta{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--faint);margin-bottom:34px}
+.lead{text-align:left;font-size:14px;color:#a8a29a;line-height:1.95}
+.lead p{margin:0 0 12px}
+.hint{
+  margin-top:34px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#5d594f;
+  animation:blink 2.6s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* 章节头 */
+.chap{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.chap .idx{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--red)}
+.chap h2{margin:0;font-size:21px;font-weight:600;letter-spacing:.16em;color:#f0ecdf}
+
+h3.sec{font-size:15.5px;font-weight:600;letter-spacing:.1em;color:#e6e0d2;margin:30px 0 10px;padding-left:13px;border-left:2px solid var(--red)}
+h3.sec:first-of-type{margin-top:6px}
+
+/* 区域标题 */
+.zone{margin:0 0 16px;font-size:19px;font-weight:600;letter-spacing:.06em;color:#f1ece0;line-height:1.6}
+.zone .tag{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.18em;
+  color:var(--red2);border:1px solid rgba(224,90,74,.4);border-radius:2px;
+  padding:1px 8px;margin-right:10px;vertical-align:2px;
+}
+.zone em{display:block;font-style:normal;font-size:13px;letter-spacing:.14em;color:var(--dim);margin-top:8px;font-weight:400}
+
+/* 目标 */
+.goal{
+  margin:0 0 18px;padding:10px 16px;font-size:14px;color:#bdb6a9;
+  background:rgba(255,255,255,.025);border:1px solid var(--line2);border-radius:2px;
+}
+.goal b{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--red2);font-weight:500;margin-right:10px}
+
+/* 步骤 */
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{
+  position:relative;counter-increment:s;padding-left:40px;margin-bottom:13px;font-size:14.5px;line-height:1.85;
+}
+ol.steps li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:2px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#7d3a34;
+  border:1px solid rgba(192,42,42,.28);border-radius:2px;padding:0 5px;line-height:19px;
+}
+
+/* 规则列表 */
+ul.rules{margin:0;padding:0;list-style:none}
+ul.rules li{position:relative;padding-left:22px;margin-bottom:12px;font-size:14.5px}
+ul.rules li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;background:var(--red);transform:rotate(45deg);opacity:.75}
+ul.rules b{color:#eee7d8;font-weight:600}
+
+/* 难点 */
+.note{
+  margin:20px 0 0;padding:14px 18px;font-size:14px;line-height:1.85;color:#b7b0a4;
+  background:linear-gradient(90deg,rgba(192,42,42,.09),rgba(192,42,42,.02));
+  border-left:2px solid var(--red);border-radius:0 2px 2px 0;
+}
+.note .lab{
+  display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#e8796a;
+  background:rgba(192,42,42,.16);border:1px solid rgba(192,42,42,.3);border-radius:2px;
+  padding:0 6px;margin-right:10px;vertical-align:1px;line-height:17px;
+}
+.note b{color:#e3c9bd;font-weight:500}
+
+/* 表 */
+.tblwrap{margin:12px 0 0;overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.6px;min-width:520px}
+table.tbl th{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.16em;color:#8f897e;
+  text-align:left;padding:9px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.7;color:#b9b3a7}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tr:hover td{background:rgba(255,255,255,.018)}
+table.tbl td:first-child{color:#efe9db;font-weight:500}
+table.tbl.mono td:first-child,table.tbl.mono td:nth-child(2){font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+table.tbl .num{font-family:var(--mono);color:var(--red2)}
+
+/* 段落 */
+p{margin:0 0 12px}
+p.dim{color:#9b958a;font-size:14px}
+p.small{font-size:13px;color:#837d72}
+
+/* 小标题（区域六分段） */
+h4.sub{margin:26px 0 10px;font-size:15px;font-weight:600;letter-spacing:.1em;color:#e8e1d1}
+h4.sub span{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--red2);margin-right:9px}
+
+/* 速通 */
+ul.quick{margin:0;padding:0;list-style:none}
+ul.quick li{position:relative;padding:9px 0 9px 46px;border-bottom:1px dashed rgba(255,255,255,.07);font-size:14px}
+ul.quick li:last-child{border-bottom:none}
+ul.quick li .n{position:absolute;left:6px;top:9px;font-family:var(--mono);font-size:11px;color:var(--red2)}
+ul.quick li b{color:#efe8d9;font-weight:600}
+
+.end{margin-top:40px;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.4em;color:#5d594f}
+.end::before,.end::after{content:"";display:inline-block;width:38px;height:1px;background:rgba(255,255,255,.14);vertical-align:middle;margin:0 14px}
+
+/* 底部控制条（文档流内，非 fixed） */
+.pager{
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:12px 22px 22px;position:relative;z-index:10;
+}
+.btn{
+  font-family:var(--sans);font-size:13px;letter-spacing:.08em;color:#b9b3a7;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:2px;
+  padding:9px 20px;cursor:pointer;transition:all .2s ease;
+}
+.btn:hover{color:#f1ece0;border-color:rgba(224,90,74,.55);background:rgba(224,90,74,.08)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.28;cursor:default;border-color:var(--line);background:transparent;color:#6a655c}
+.btn.primary{color:#f3e6df;border-color:rgba(192,42,42,.55);background:linear-gradient(180deg,rgba(150,32,32,.35),rgba(96,20,20,.25))}
+.btn.primary:hover{border-color:var(--red2);background:linear-gradient(180deg,rgba(180,40,40,.45),rgba(110,22,22,.3))}
+.btn.ghost{background:transparent;color:#857f74;padding:9px 14px}
+.count{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#6f6a60;min-width:92px;text-align:center}
+.count b{color:#d8cfc0;font-weight:500}
+
+/* 目录 */
+.toc{
+  position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(4,5,6,.82);backdrop-filter:blur(6px);padding:24px;
+}
+.toc.open{display:flex}
+.toc-panel{
+  width:min(520px,100%);max-height:78vh;overflow-y:auto;
+  background:#101214;border:1px solid var(--line);border-radius:3px;padding:26px 24px;
+  box-shadow:0 40px 100px rgba(0,0,0,.7);
+}
+.toc-title{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--faint);margin-bottom:16px}
+.toc-item{
+  display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;cursor:pointer;
+  background:none;border:none;border-bottom:1px solid var(--line2);color:#b6b0a4;
+  font-family:var(--sans);font-size:14px;padding:10px 4px;transition:color .18s,background .18s;
+}
+.toc-item:hover{color:#f1ece0;background:rgba(255,255,255,.03)}
+.toc-item .no{font-family:var(--mono);font-size:11px;color:#6b3b36;min-width:24px}
+.toc-item.cur{color:var(--red2)}
+.toc-item.cur .no{color:var(--red2)}
+
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .stage{padding:14px 12px 4px}
+  .page{padding:28px 22px 36px}
+  .chap h2{font-size:18px}
+  .zone{font-size:16.5px}
+  .cover h1{letter-spacing:.2em;text-indent:.2em}
+  .pager{gap:8px;padding:10px 12px 14px}
+  .btn{padding:8px 12px;font-size:12px}
+  .count{min-width:70px;font-size:11px}
+  .sub2{letter-spacing:.35em;text-indent:.35em}
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="bar"></i></div>
+
+<div class="stage" id="stage">
+
+  <!-- ===== 封面 ===== -->
+  <section class="page cover active fwd" data-title="封面">
+    <div class="cover-inner">
+      <div class="kicker">SCP Foundation · Containment Log</div>
+      <h1>不敢眨眼</h1>
+      <div class="sub1">SCP · 收容失效</div>
+      <div class="sub2">通关攻略</div>
+      <div class="rule"></div>
+      <div class="meta">全六区流程 · 12 张文件碎片 · 三个结局</div>
+      <div class="lead">
+        <p>这份攻略按「你先看到什么、再按什么」的顺序写，不剧透结局正文，只说明触发条件。所有位置都用游戏里显示的物件名描述，不看坐标也能找到。</p>
+        <p>建议第一遍别看每区末尾那行「难点」——它讲的是机制底下的判定规则，看过之后恐怖感会打折。</p>
+      </div>
+      <div class="hint">点击「下一页」或按 → 开始阅读</div>
+    </div>
+  </section>
+
+  <!-- ===== 一、开始之前 · 操作 ===== -->
+  <section class="page" data-title="一 · 开始之前 / 操作">
+    <div class="chap"><span class="idx">01</span><h2>一、开始之前</h2></div>
+    <h3 class="sec">1.1　操作</h3>
+    <div class="tblwrap">
+      <table class="tbl mono">
+        <thead><tr><th>按键</th><th>作用</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>W A S D / 方向键</td><td>移动</td><td>对角移动会自动归一化，不会更快</td></tr>
+          <tr><td>鼠标</td><td>转动视线</td><td>视野锥决定「你看得见什么」，怪物判定全靠它</td></tr>
+          <tr><td>Shift</td><td>奔跑</td><td>215 px/s，消耗耐力；耐力空只能走（130 px/s）</td></tr>
+          <tr><td>E / 空格</td><td>互动</td><td>被 SCP-106 抓住时改为「连按 E 挣脱」</td></tr>
+          <tr><td>F</td><td>主动眨眼</td><td>清空眨眼压力，由你自己挑一个安全的时机</td></tr>
+          <tr><td>Q</td><td>闪光灯</td><td>逼退 SCP-106，耗 1 节电池；打空也耗</td></tr>
+          <tr><td>Esc / P</td><td>暂停</td><td>暂停里可以调设置、重开本区、回主菜单</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 五个数值 ===== -->
+  <section class="page" data-title="一 · 五个数值">
+    <div class="chap"><span class="idx">01</span><h2>一、开始之前</h2></div>
+    <h3 class="sec">1.2　五个数值，记住两个就够</h3>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>数值</th><th>怎么掉</th><th>怎么回</th></tr></thead>
+        <tbody>
+          <tr><td>生命</td><td>被抓、被撞、踩腐蚀液</td><td>进入新区域 +18</td></tr>
+          <tr><td>理智</td><td>被动 0.12/秒；怪物逼近、被追、踩液池、机关按错</td><td>进新区 +22；拿碎片 +6；解开机关 +8；记忆归位 +14</td></tr>
+          <tr><td>眨眼压力</td><td>4.5 秒自然涨满，满了强制眨眼 0.4 秒</td><td>按 F 主动眨眼清零</td></tr>
+          <tr><td>耐力</td><td>奔跑 30 / 秒</td><td>站立或走路 20 / 秒</td></tr>
+          <tr><td>闪光电池</td><td>每按一次 Q</td><td>区域三/四/五/六 的备用电池，上限 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:22px">
+      <span class="lab">NOTE</span>理智不是倒计时：它会因为你穿过一道门、捡起一张纸、解开一个机关而回来。所以「先解谜、后赶路」永远比「先跑远、再回头」划算。
+    </div>
+  </section>
+
+  <!-- ===== 三条规则 ===== -->
+  <section class="page" data-title="一 · 三条不会变的规则">
+    <div class="chap"><span class="idx">01</span><h2>一、开始之前</h2></div>
+    <h3 class="sec">1.3　三条不会变的规则</h3>
+    <ul class="rules">
+      <li><b>SCP-173</b> 只在你「看不见它」的时候移动。看不见有三种：被墙或箱子挡住、在视野锥之外、你正在眨眼。</li>
+      <li><b>SCP-096</b> 不能看脸。它平时背对你捂脸哭，每隔几秒回头一次；回头时哭声会突然掐断，那就是预警。</li>
+      <li><b>SCP-106</b> 怕光。Q 闪光灯能把它逼回墙里，站在已点亮的灯 150 px 内它也不敢靠近；但它穿墙穿门，跑不掉。</li>
+    </ul>
+    <div class="note" style="margin-top:22px">
+      <span class="lab">EXTRA</span>还有一只不在规则表里的：SCP-682 杀不死。对它只能「压制」，具体见区域五。
+    </div>
+  </section>
+
+  <!-- ===== 区域一 ===== -->
+  <section class="page" data-title="区域一 · 前厅 · 扭曲之门">
+    <h3 class="zone"><span class="tag">ZONE 01</span>区域一「前厅 · 扭曲之门」<em>—— 学会盯着</em></h3>
+    <div class="goal"><b>目标</b>拿到门卡，刷开东侧的闸门。</div>
+    <ol class="steps">
+      <li>出生在大厅西侧。先走到大厅中部的「墙上的告示」按 E 读完——末尾有人用笔补了一句：门卡藏在拼贴画后面。</li>
+      <li>到大厅北侧的「拼贴画」前按 E，掀开画框拿到门卡。</li>
+      <li>顺路去东侧走廊深处捡「文件碎片」（碎片 1 / 12）。</li>
+      <li>走到最东边的「闸门」按 E，有门卡就能通过。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>全程 173 都在场，只要你的视线断掉 0.46 秒它就瞬移逼近一次。绕箱子时别让箱子整块挡住它——贴着箱子边缘走，让它的轮廓始终留在视野锥里。距离近（150 px 内）时理智会被持续压掉，这时不要眨眼，先按 Shift 拉开距离。
+    </div>
+  </section>
+
+  <!-- ===== 区域二 ===== -->
+  <section class="page" data-title="区域二 · 档案室 · 纸之迷宫">
+    <h3 class="zone"><span class="tag">ZONE 02</span>区域二「档案室 · 纸之迷宫」<em>—— 学会不看</em></h3>
+    <div class="goal"><b>目标</b>按编号顺序抽完四本书，打开右上角的安全门。</div>
+    <ol class="steps">
+      <li>出生在左下角，脚边就是「墙上的便签」和「文件碎片」（碎片 2）。</li>
+      <li>便签给了两条规则：它回头时别看脸；四本书按编号从小到大抽。</li>
+      <li>在书架迷宫里找四根「书脊」，走近会显示编号。按 1 → 2 → 3 → 4 的顺序各按一次 E。编号每局随机，必须一本一本读。</li>
+      <li>抽错顺序 → 四本书全部合上、理智 -6，从头再来。</li>
+      <li>四本归位后右上的「安全门」解锁；先去右下角拿碎片 3，再出门。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>096 平时背对你哭，每隔 5~9 秒回一次头，持续 1.7 秒。它回头时哭声会掐断——听到突然安静就立刻转身或低头。脸部暴露累积到 0.7 秒它就会狂暴：穿书架直冲你，只能跑。狂暴后躲进左上角的观察室，按 E 关门，它砸 3.6 秒门就会走开。抽书时尽量背对它的方向，抽完立刻转向墙。
+    </div>
+  </section>
+
+  <!-- ===== 区域三 ===== -->
+  <section class="page" data-title="区域三 · 回廊 · 无尽头">
+    <h3 class="zone"><span class="tag">ZONE 03</span>区域三「回廊 · 无尽头」<em>—— 学会借光</em></h3>
+    <div class="goal"><b>目标</b>按 壹 → 贰 → 叁 点亮三盏应急灯，让南侧的应急闸门通电。</div>
+    <ol class="steps">
+      <li>出生在回廊西侧。先读「墙上的告示」，它写了合闸顺序和灯下安全这件事。</li>
+      <li>三盏灯的合闸箱分散在回廊四段（西北、东北、东南）。按 壹 → 贰 → 叁 各按一次 E。</li>
+      <li>顺序错 → 全段跳闸、理智 -6，并且立刻把 106 招到身边。</li>
+      <li>三盏全亮后去回廊南侧中段的「应急闸门」按 E 通过。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>106 会从任意墙面渗出，只能用闪光灯（Q）或灯光赶走。渗出的前摇是 1.6 秒：地上先摊开一圈黑液、边缘伸出触须、伴随黏稠的咕嘟声——看到或听到就转身准备按 Q。它追一会儿会沉回墙里，再从你正前方 190~250 px 处重新渗出，所以一直往前跑没用。合闸与跳闸的动静都会缩短它的倒计时。回廊里有两颗备用电池，别舍不得用。
+    </div>
+  </section>
+
+  <!-- ===== 区域四 ===== -->
+  <section class="page" data-title="区域四 · 实验室 · 腐蚀温室">
+    <h3 class="zone"><span class="tag">ZONE 04</span>区域四「实验室 · 腐蚀温室」<em>—— 学会读数</em></h3>
+    <div class="goal"><b>目标</b>读三支滴定管，把三色配比阀拧到对应格数，再拉总阀导流。</div>
+    <ol class="steps">
+      <li>出生在下层控制区左侧。先读「操作守则」。</li>
+      <li>下层有三支「滴定管」（赤 / 紫 / 青），各按一次 E，读出液面停在第几格（0~3）。</li>
+      <li>到上层对应的温室里，把「配比阀」拧到那个格数：每按一次 +1 格，4 档循环。</li>
+      <li>三色都对之后回下层拉「总阀」。配错会从管口倒喷腐蚀液：生命 -14、理智 -6，还会把 106 招来。</li>
+      <li>导流成功 → 地上五处腐蚀液池干涸、东侧「气闸」解锁。顺路把碎片 6 / 7 和两颗备用电池收掉。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>腐蚀液池踩进去生命 -8/秒、移速打到 0.6 倍，而且味道会把 106 引过来——踩进去等于给它报点。拧阀门、拉总阀都会发出动静，尽量在它刚沉回墙里的时候动手。
+    </div>
+  </section>
+
+  <!-- ===== 区域五 ===== -->
+  <section class="page" data-title="区域五 · 重型收容区 · 不灭牢笼">
+    <h3 class="zone"><span class="tag">ZONE 05</span>区域五「重型收容区 · 不灭牢笼」<em>—— 学会压制</em></h3>
+    <div class="goal"><b>目标</b>用腐蚀液池加悬吊闸板把 682 压住，18 秒内跑到升降梯。</div>
+    <ol class="steps">
+      <li>出生在西南角。读「收容层守则」：682 无法击杀，闪光灯对它无效（照它只会让它更兴奋、当场蓄力）。</li>
+      <li>场地里有三个「断电器」（南、东北、西北），逐个切掉。每切一路它都会立刻蓄力冲向你。</li>
+      <li>三路断完，北侧的「释放闸」才来电。</li>
+      <li>走到场地中央偏北那块「腐蚀液池」里站好当饵。你也会掉血（2.5/秒），但它踩进来会被泡住、僵直 5 秒。</li>
+      <li>趁它僵直，跑到西北侧的「释放闸」拉下。闸板 0.9 秒后砸下来。</li>
+      <li>压住之后只有 18 秒——立刻冲向东南角的「应急升降梯」。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>只有「拉闸那一刻它正被腐蚀液拖在落点里」才压得住。砸空、或者它没被泡住，都只是被它顶开（3.6 秒液压复位，可以重来，永远不会死局）。它的冲锋是直线：蓄力 0.8 秒（吼叫、眼睛转血红）时侧移一步就能躲开，别站在它的直线里。血不够时先退到柱子后面等一等——它不会回血，你也不会。
+    </div>
+  </section>
+
+  <!-- ===== 区域六（上） ===== -->
+  <section class="page" data-title="区域六 · 记忆之庭（一、二段）">
+    <h3 class="zone"><span class="tag">ZONE 06</span>区域六「闸门 · 记忆之庭」<em>—— 四段记忆，按序归位</em></h3>
+    <p class="dim">终局区是一间 2×2 的「记忆」套房，加右侧一条闸门厅。四间屋子各贴着自己那一区的主色（左上土黄 = 前厅、左下暗紫 = 档案室、右下墨绿 = 回廊、右上暗红 = 收容层），动线是一条逆时针的螺旋。四段必须按序：跳段去碰碑，碑是暗的、不会理你。HUD 右上角会显示「记 忆 n/4」。</p>
+
+    <h4 class="sub"><span>SEG 01</span>第一段（左上 · 土黄）—— 盯着</h4>
+    <ol class="steps">
+      <li>先读入口的「记忆之庭 · 说明」，它把四段的规矩一次讲完了。</li>
+      <li>走到房间东北角的「第一段记忆」碑前按 E。</li>
+    </ol>
+    <p class="small">这一间有 173 的残影，规则没变：你看着它，它就不动。全程把视线对着它、横着走进房间即可。两根断柱会挡视线，别让柱子把它整块遮住。</p>
+
+    <h4 class="sub"><span>SEG 02</span>第二段（左下 · 暗紫）—— 不看</h4>
+    <ol class="steps">
+      <li>从两间之间的竖直门洞（中间偏左）下去。</li>
+      <li>096 的残影在房间中部游荡，比档案室那只更不安分：回头间隔缩短到 2.6~4.6 秒。</li>
+      <li>绕开它的正面，走到西南角的「第二段记忆」碑前按 E。</li>
+      <li>顺路可以在房间东北角捡到「文件碎片」（碎片 10 / 12）。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>它一旦狂暴，碑会拒绝你（提示「哭声还在这间屋子里」）。这时先退回门口等它安静；或者故意让它扑到你——终局里被残影扑到不会死，只是记忆崩解：生命 -16、理智 -8、你被送回这间门口、它重新摆好。
+    </div>
+  </section>
+
+  <!-- ===== 区域六（下） ===== -->
+  <section class="page" data-title="区域六 · 记忆之庭（三、四段）">
+    <h4 class="sub"><span>SEG 03</span>第三段（右下 · 墨绿）—— 借光</h4>
+    <ol class="steps">
+      <li>从左列与右列之间的水平门洞（下半部）过去，进入墨绿那间。</li>
+      <li>先站到房间西北侧的「记忆灯」下（120 px 内站一下即可），你会得到约 3.4 秒的手上有光。</li>
+      <li>趁光还在，跑到东南角的「第三段记忆」碑前按 E。</li>
+      <li>也可以直接用 Q 闪光灯换 2 秒光——离碑近的时候这招更稳。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>没有光时碰碑会被拒绝（提示「这段记忆认不出你」）。这一间有 106 的残影在渗，站在记忆灯下它不敢靠近，所以灯同时也是安全点。房间里有三颗备用电池，别怕用。
+    </div>
+
+    <h4 class="sub"><span>SEG 04</span>第四段（右上 · 暗红）—— 压制</h4>
+    <ol class="steps">
+      <li>从右下与右上之间的竖直门洞（上半部）上去，进入暗红那间。</li>
+      <li>地上有一块画着红虚线的落点（房间中央偏左），头顶吊着一块厚板——那就是「记忆闸」。</li>
+      <li>把 682 的残影引进落点里（它会一直朝你爬，你只要站在落点里等它），然后离开落点。</li>
+      <li>等它停下来——不在冲锋、也不在蓄力——的那一瞬间，到东北侧拉「记忆闸」。</li>
+      <li>厚板砸下去把它压住，之后走到西北角的「第四段记忆」碑前按 E。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">难点</span>它在冲锋或蓄力时拉闸压不住，只会被顶开（3.2 秒液压复位，可以重来）。最稳的时机是它一次冲锋撞空、进入 0.9 秒硬直之后——那时它站着不动，而且接下来三秒多都不会再冲。它被压住后只会挣 18 秒，够你从容走过去碰碑，但别在别处磨蹭。
+    </div>
+
+  </section>
+
+  <!-- ===== 闸门厅 ===== -->
+  <section class="page" data-title="区域六 · 闸门厅 结算">
+    <h3 class="zone"><span class="tag">ZONE 06 · EXIT</span>闸门厅<em>—— 结算</em></h3>
+    <ol class="steps">
+      <li>四段全部归位后，挡在右侧门洞上的那层糊纸墙会自己散开。</li>
+      <li>进闸门厅，北侧与西南角各有一张「文件碎片」（碎片 11 / 12）。</li>
+      <li>走到东南角的「逃生闸门」按 E，按你手上的碎片数结算结局。</li>
+    </ol>
+    <div class="note">
+      <span class="lab">门牌</span>闸门厅里还有一块写着「这里很安全」的门牌。第一次按 E 只是看一看（会弹出一段文字），再按一次才会真的把它扶正——那是第三条路，见第四节。
+    </div>
+  </section>
+
+  <!-- ===== 碎片 ===== -->
+  <section class="page" data-title="三 · 12 张文件碎片">
+    <div class="chap"><span class="idx">03</span><h2>三、12 张文件碎片在哪里</h2></div>
+    <p class="dim">碎片决定你能不能看到真结局。每捡一张理智 +6，跨区域、重开区域都不会丢。</p>
+    <div class="tblwrap">
+      <table class="tbl mono">
+        <thead><tr><th>#</th><th>区域</th><th>大致位置</th><th>读到的东西</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>一 · 前厅</td><td>东侧走廊深处（配电间那侧）</td><td>收容日志 · 区域一</td></tr>
+          <tr><td class="num">2</td><td>二 · 档案室</td><td>出生点脚边（左下角）</td><td>实验记录 · 区域二</td></tr>
+          <tr><td class="num">3</td><td>二 · 档案室</td><td>右下角</td><td>人员名单 · 残页</td></tr>
+          <tr><td class="num">4</td><td>三 · 回廊</td><td>回廊西南段</td><td>巡检记录 · 回廊</td></tr>
+          <tr><td class="num">5</td><td>三 · 回廊</td><td>回廊东段</td><td>心理评估表</td></tr>
+          <tr><td class="num">6</td><td>四 · 实验室</td><td>乙号温室（中间那间）北侧</td><td>冷却循环检修单</td></tr>
+          <tr><td class="num">7</td><td>四 · 实验室</td><td>下层控制区西南角</td><td>实验计划 · 残页</td></tr>
+          <tr><td class="num">8</td><td>五 · 收容层</td><td>场地西侧，两根柱子之间</td><td>收容失效报告 · 区域五</td></tr>
+          <tr><td class="num">9</td><td>五 · 收容层</td><td>东南角</td><td>站长遗言 · 手写</td></tr>
+          <tr><td class="num">10</td><td>六 · 记忆之庭</td><td>第二段（暗紫那间）东北角</td><td>对象档案 · 无编号</td></tr>
+          <tr><td class="num">11</td><td>六 · 闸门厅</td><td>厅北侧</td><td>收容协议 · 第六版</td></tr>
+          <tr><td class="num">12</td><td>六 · 闸门厅</td><td>厅西南角</td><td>最后一张（手写）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:16px">只想要普通结局的话，漏掉一两张完全不影响通关——只是你会看不懂自己是谁。</p>
+  </section>
+
+  <!-- ===== 结局 ===== -->
+  <section class="page" data-title="四 · 三个结局">
+    <div class="chap"><span class="idx">04</span><h2>四、三个结局怎么触发</h2></div>
+    <p class="dim">判定顺序：门牌优先，然后才看碎片数。全部在区域六的闸门厅里完成。</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>结局</th><th>条件</th><th>怎么走</th></tr></thead>
+        <tbody>
+          <tr><td>隐藏「这里很安全」</td><td>碰那块门牌两次（与碎片数无关）</td><td>走到「一块门牌」前按 E 读一次，再按一次 E 把它扶正</td></tr>
+          <tr><td>真「收容协议」</td><td>碎片 = 12 / 12，走到闸门</td><td>把前五区加本区的 12 张全收齐，再按 E 开闸门</td></tr>
+          <tr><td>普通「失忆的出口」</td><td>碎片 &lt; 12，走到闸门</td><td>少拿任意一张，直接开闸门</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="lab">提示</span>隐藏结局是「主动留下」，所以它不看你的收集度——它看的是你有没有伸手。如果你只想先打通一遍，别去碰那块门牌。
+    </div>
+  </section>
+
+  <!-- ===== 常见死法 ===== -->
+  <section class="page" data-title="五 · 常见死法与应对">
+    <div class="chap"><span class="idx">05</span><h2>五、常见死法与应对</h2></div>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>现象</th><th>其实是</th><th>怎么办</th></tr></thead>
+        <tbody>
+          <tr><td>一转身就黑屏</td><td>173 已经贴到身后，移开视线的瞬间即死</td><td>距离近时死盯不放；要转头就先按 Shift 拉开到 300 px 外</td></tr>
+          <tr><td>全屏泛红加尖啸</td><td>096 看到你在看它的脸，进入狂暴</td><td>区域二：跑向观察室并关门；区域六：等它扑到你，只是记忆崩解</td></tr>
+          <tr><td>画面发黑、血掉得很快</td><td>106 抓住你在往角落拖</td><td>连按 E（约每秒 6 次，1.5 秒脱身），脱身立刻按 Q 或跑向亮着的灯</td></tr>
+          <tr><td>理智见底、画面几乎不可用</td><td>长时间没有恢复点</td><td>去捡一张碎片 / 解一个机关 / 进入下一个区域，三处都能回理智</td></tr>
+          <tr><td>三盏灯全灭了</td><td>区域三合闸顺序错，全段跳闸</td><td>重新按 壹 → 贰 → 叁；跳闸会立刻招来 106，先按 Q</td></tr>
+          <tr><td>闸门 / 安全门 / 气闸打不开</td><td>前置条件没做完</td><td>看屏幕底部那行提示，它会告诉你缺什么</td></tr>
+          <tr><td>电池用光了</td><td>Q 打空也会耗电</td><td>区域三/四/五/六都有备用电池；区域六第三段也可以站到记忆灯下</td></tr>
+          <tr><td>卡住了 / 想换思路</td><td>——</td><td>Esc → 重开区域：怪物与机关全部复位，已捡的碎片不会丢</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 速通 + 附 ===== -->
+  <section class="page" data-title="六 · 速通清单 / 作品介绍">
+    <div class="chap"><span class="idx">06</span><h2>六、速通清单（六句话）</h2></div>
+    <ul class="quick">
+      <li><span class="n">01</span><b>前厅：</b>读告示 → 掀画拿卡 → 捡碎片 → 刷卡出门。全程盯着 173。</li>
+      <li><span class="n">02</span><b>档案室：</b>读便签 → 按编号抽四本书（编号随机，逐本看）→ 拿两张碎片 → 安全门。</li>
+      <li><span class="n">03</span><b>回廊：</b>壹 → 贰 → 叁 合闸 → 南侧应急闸门。灯下是安全区，Q 只用来救命。</li>
+      <li><span class="n">04</span><b>实验室：</b>三支滴定管读格数 → 三色阀拧对 → 拉总阀导流 → 气闸。别踩液池。</li>
+      <li><span class="n">05</span><b>收容层：</b>断三路电 → 站进液池当饵 → 它僵直就拉释放闸 → 18 秒内冲升降梯。</li>
+      <li><span class="n">06</span><b>记忆之庭：</b>盯 173 → 背 096 → 借灯的光 → 记忆闸压住 682 → 纸墙散开 → 闸门。</li>
+    </ul>
+
+    <h3 class="sec" style="margin-top:36px">附：玩法与作品介绍（第一人称 · 200 字以内）</h3>
+    <p class="dim" style="line-height:2">我在一间糊满旧报纸的收容所里醒来。盯着它，它就不动；一眨眼的工夫，它已经贴到身后。《不敢眨眼》是一个俯视角的 SCP 逃生游戏：我不能看清那张哭着的脸，得用闪光灯逼退墙里渗出的东西，还要把那只杀不死的压住十八秒。六段走廊、四只怪物、十二张纸、三个结局——画面与声音全部由代码现画现合成，双击即玩，不用装任何东西。</p>
+    <p class="small">（含标点共 156 字）</p>
+    <div class="end">攻略完</div>
+  </section>
+
+</div>
+
+<!-- 底部控制条 -->
+<div class="pager">
+  <button class="btn ghost" id="tocBtn" type="button">目录</button>
+  <button class="btn" id="prev" type="button">‹ 上一页</button>
+  <div class="count"><b id="cur">01</b> / <span id="total">01</span></div>
+  <button class="btn primary" id="next" type="button">下一页 ›</button>
+</div>
+
+<!-- 目录浮层 -->
+<div class="toc" id="toc">
+  <div class="toc-panel">
+    <div class="toc-title">CONTENTS · 目录</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var curEl = document.getElementById('cur');
+  var totalEl = document.getElementById('total');
+  var bar = document.getElementById('bar');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var toc = document.getElementById('toc');
+  var tocList = document.getElementById('tocList');
+  var stage = document.getElementById('stage');
+  var idx = 0;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // 生成目录
+  pages.forEach(function (p, n) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toc-item';
+    b.innerHTML = '<span class="no">' + pad(n + 1) + '</span><span>' + (p.dataset.title || ('第 ' + (n + 1) + ' 页')) + '</span>';
+    b.addEventListener('click', function () {
+      closeToc();
+      go(n);
+    });
+    tocList.appendChild(b);
+  });
+  var tocItems = Array.prototype.slice.call(tocList.children);
+
+  function render(prevIdx) {
+    pages.forEach(function (p, n) {
+      if (n === idx) {
+        p.classList.remove('fwd', 'bwd');
+        p.classList.add('active', idx >= prevIdx ? 'fwd' : 'bwd');
+        p.scrollTop = 0;
+      } else {
+        p.classList.remove('active');
+      }
+    });
+    tocItems.forEach(function (t, n) { t.classList.toggle('cur', n === idx); });
+    curEl.textContent = pad(idx + 1);
+    totalEl.textContent = pad(pages.length);
+    bar.style.width = ((idx + 1) / pages.length * 100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === pages.length - 1;
+    nextBtn.textContent = idx === pages.length - 1 ? '已到末页' : '下一页 ›';
+    try { history.replaceState(null, '', '#' + (idx + 1)); } catch (e) {}
+  }
+
+  function go(n) {
+    if (n < 0 || n >= pages.length || n === idx) return;
+    var old = idx;
+    idx = n;
+    render(old);
+  }
+  function closeToc() { toc.classList.remove('open'); }
+
+  prevBtn.addEventListener('click', function () { go(idx - 1); });
+  nextBtn.addEventListener('click', function () { go(idx + 1); });
+  document.getElementById('tocBtn').addEventListener('click', function () {
+    toc.classList.add('open');
+  });
+  toc.addEventListener('click', function (e) { if (e.target === toc) closeToc(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (toc.classList.contains('open')) {
+      if (e.key === 'Escape') { closeToc(); e.preventDefault(); }
+      return;
+    }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      e.preventDefault(); go(idx + 1);
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault(); go(idx - 1);
+    } else if (k === 'Home') {
+      e.preventDefault(); go(0);
+    } else if (k === 'End') {
+      e.preventDefault(); go(pages.length - 1);
+    }
+  });
+
+  // 移动端滑动翻页
+  var sx = 0, sy = 0, tracking = false;
+  stage.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) go(idx + 1); else go(idx - 1);
+    }
+  }, { passive: true });
+
+  // 支持 #页码 直达
+  var h = parseInt((location.hash || '').replace('#', ''), 10);
+  if (h >= 1 && h <= pages.length) idx = h - 1;
+  var start = idx;
+  idx = -1;
+  go(start);
+
+  // 窗口尺寸变化时保持当前页顶部
+  window.addEventListener('resize', function () {
+    if (pages[idx]) pages[idx].scrollTop = 0;
+  });
+})();
+</script>
+</body>
+</html>
